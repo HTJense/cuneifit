@@ -1,4 +1,3 @@
-from dataclasses import dataclass, field
 from functools import partial
 import os
 
@@ -10,6 +9,7 @@ from scipy import constants
 
 from .config import resolve_data
 from .theory import Theory
+from .quantities import Foregrounds
 
 from . import fg_model as fgm
 from . import fg_power as fgp
@@ -26,13 +26,6 @@ def _cmb2bb(nu, T=T_CMB):
 def _trapz_weights(nu):
     d = jnp.diff(nu)
     return jnp.concatenate([d[:1] / 2, (d[1:] + d[:-1]) / 2, d[-1:] / 2])
-
-
-@jax.tree_util.register_dataclass
-@dataclass
-class Foregrounds:
-    spectra: dict
-    experiments: tuple = field(metadata={"static": True})
 
 
 class BandpowerForegrounds(Theory):

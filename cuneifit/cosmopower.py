@@ -5,13 +5,9 @@ import jax
 from jax import numpy as jnp
 
 from .theory import Theory
+from .quantities import CMB
 
 T_CMB = 2.72548e6
-
-@jax.tree_util.register_dataclass
-@dataclass
-class CMB:
-    spectra: dict
 
 
 def _emulators_to_jax(parser, desired=["tt", "te", "ee"]):

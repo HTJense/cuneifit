@@ -187,7 +187,7 @@ class Pipeline:
         return self.theta_default.at[self.free_to_full].set(theta_free)
 
     @partial(jax.jit, static_argnums=(0,))
-    def compute(self, theta: jnp.ndarray | dict) -> dict:
+    def compute(self, theta: jnp.ndarray, /, **products) -> dict:
         """ Iterate through all Theory objects and compute their products.
 
         Parameters
@@ -199,7 +199,6 @@ class Pipeline:
             internally converts it
         """
         theta_full = self.expand(theta)
-        products = {}
         left_to_compute = list(enumerate(self.theories))
         while len(left_to_compute) > 0:
             computed_something = False
@@ -251,7 +250,7 @@ class Pipeline:
         return logpi
 
     @partial(jax.jit, static_argnums=(0,))
-    def loglike(self, theta: jnp.ndarray) -> float:
+    def loglike(self, theta: jnp.ndarray, /, **products) -> float:
         """ Compute all likelihood values and yield the log-likelihood.
 
         Parameters
@@ -262,7 +261,7 @@ class Pipeline:
             member.
         """
         theta_full = self.expand(theta)
-        products = self.compute(theta)
+        products = self.compute(theta, **products)
 
         loglike = jnp.sum(jnp.array([
             like.loglike(theta_full[idx], **products)
@@ -272,7 +271,7 @@ class Pipeline:
         return loglike
 
     @partial(jax.jit, static_argnums=(0,))
-    def logposterior(self, theta: jnp.ndarray) -> float:
+    def logposterior(self, theta: jnp.ndarray, /, **products) -> float:
         """ Alias for `logprior(theta) + loglike(theta)`.
 
         Parameters
@@ -282,7 +281,7 @@ class Pipeline:
             each entry should match the name given by this class' `parameters`
             member.
         """
-        return self.logprior(theta) + self.loglike(theta)
+        return self.logprior(theta) + self.loglike(theta, **products)
 
     @partial(jax.jit, static_argnums=(0,))
     def logposterior_dict(self, params: dict) -> float:
@@ -670,6 +669,7 @@ class Pipeline:
             raise RuntimeError(f"Sampling method {method} not found in "
                                "blackjax.")
 
+        chain_output = None
         if output is not None:
             chain_output = output + ".%d.txt"
 

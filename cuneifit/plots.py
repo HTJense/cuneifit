@@ -8,6 +8,24 @@ import numpy as np
 import jax.numpy as jnp
 
 
+def chain_to_getdist(chain):
+    """Turn an arviz chain into a getdist samples chain."""
+    from getdist import MCSamples
+
+    samples = np.stack([
+        chain["posterior"][p]
+        for p in chain["posterior"]
+    ], axis=-1)
+    names = list(chain["posterior"].keys())
+
+    samples = [np.array(samples[i]) for i in range(samples.shape[0])]
+    loglikes = [-np.array(chain["sample_stats"]["lp"][i]) for i in range(len(samples))]
+
+    return MCSamples(
+        samples=samples, loglikes=loglikes, names=names
+    )
+
+
 def plot_ellipse(ax, mean, cov, nstd=1., **kwargs):
     """Plot a confidence ellipse around a given mean with a given covariance
     matrix.
