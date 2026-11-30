@@ -109,3 +109,10 @@ data:
 restrict:
   calE_dr6_pa4_f220: 1.0
 
+priors:
+  - "lambda calG_all: jsc.stats.norm.logpdf(calG_all, loc=1.0, scale=0.003)"
+  - "lambda cal_dr6_pa4_f220: jsc.stats.norm.logpdf(cal_dr6_pa4_f220, loc=1.0, scale=0.013)"
+  - "lambda cal_dr6_pa5_f090: jsc.stats.norm.logpdf(cal_dr6_pa5_f090, loc=1.0, scale=0.0016)"
+  - "lambda cal_dr6_pa5_f150: jsc.stats.norm.logpdf(cal_dr6_pa5_f150, loc=1.0, scale=0.0020)"
+  - "lambda cal_dr6_pa6_f090: jsc.stats.norm.logpdf(cal_dr6_pa6_f090, loc=1.0, scale=0.0018)"
+  - "lambda cal_dr6_pa6_f150: jsc.stats.norm.logpdf(cal_dr6_pa6_f150, loc=1.0, scale=0.0024)"
