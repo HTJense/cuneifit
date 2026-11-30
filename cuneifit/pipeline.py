@@ -568,7 +568,7 @@ class Pipeline:
                kernel_args=None, warmup_steps: int = 0,
                start_spread: float = 0.2, tqdm=None, output: str = None,
                plot: bool = False, prior_samples: int = 0
-               ) -> "xarray.DataTree":  # noqa: F821
+               temperature: float = 1.0) -> "xarray.DataTree":  # noqa: F821
         """Sample a chain using a BlackJAX sampler (e.g. NUTS or HMC).
 
         Parameters
@@ -660,8 +660,9 @@ class Pipeline:
         def logprior_z(z):
             return self.logprior(theta_z(z))
 
+        @jax.jit
         def logpost_z(z):
-            return loglike_z(z) + logprior_z(z)
+            return loglike_z(z) / temperature + logprior_z(z)
 
         z0 = jnp.zeros_like(theta_start)
 
