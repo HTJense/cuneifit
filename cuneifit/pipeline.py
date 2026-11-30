@@ -330,7 +330,7 @@ class Pipeline:
         return self.like_jacobians
 
     @partial(jax.jit, static_argnums=(0,))
-    def fisher(self, theta: jnp.ndarray) -> jnp.ndarray:
+    def fisher(self, theta: jnp.ndarray, temperature: float = 1.0) -> jnp.ndarray:
         """ Compute the Fisher matrix of this pipeline at a given parameter
             set.
 
@@ -340,6 +340,8 @@ class Pipeline:
             A list of scalar parameters used by this function. The meaning of
             each entry should match the name given by this class' `parameters`
             member.
+        temperature : float
+            A temperature to temper the likelihoods.
         """
         F = jnp.zeros((theta.size, theta.size))
 
@@ -359,11 +361,11 @@ class Pipeline:
                 L = like.get_covariance_cholesky(theta_full[idx], **products)
                 W = jsc.linalg.solve_triangular(L, J(theta), lower=True)
 
-                F = F + W.T @ W
+                F = F + (W.T @ W) / temperature
             else:
                 F_like = like.fisher(theta_full[idx], **products)
                 F = F.at[jnp.ix_(f_idx, f_idx)].add(
-                    F_like[jnp.ix_(f_idx, f_idx)]
+                    F_like[jnp.ix_(f_idx, f_idx)] / temperature
                 )
 
         return F
@@ -567,7 +569,7 @@ class Pipeline:
                num_samplers: int = 2, method: str = "nuts", rng_key=None,
                kernel_args=None, warmup_steps: int = 0,
                start_spread: float = 0.2, tqdm=None, output: str = None,
-               plot: bool = False, prior_samples: int = 0
+               plot: bool = False, prior_samples: int = 0,
                temperature: float = 1.0) -> "xarray.DataTree":  # noqa: F821
         """Sample a chain using a BlackJAX sampler (e.g. NUTS or HMC).
 
@@ -642,7 +644,7 @@ class Pipeline:
         assert num_samplers > 1, "Must run at least 2 samplers."
 
         # Setup coordinate normalization.
-        F = self.fisher(theta_start)
+        F = self.fisher(theta_start, temperature=temperature)
         F = (F + F.T) / 2.
         lam, vec = jnp.linalg.eigh(F)
         lam = jnp.maximum(lam, 1e-8 * jnp.max(lam))
@@ -871,7 +873,7 @@ class Pipeline:
 
                 logpost = state.logdensity
                 logprior = logprior_z(state.position)
-                loglike = logpost - logprior
+                loglike = (logpost - logprior) * temperature
 
                 result = (logpost, loglike, logprior, state.position, info)
 
