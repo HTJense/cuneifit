@@ -36,6 +36,7 @@ Issues = "https://github.com/HTJense/cuneifit/issues"
 [project.optional-dependencies]
 cobaya = ["cobaya"]
 sampling = ["blackjax", "arviz", "netCDF4"]
+all = ["cuneifit[cobaya, sampling]"]
 
 [project.scripts]
 cuneifit = "cuneifit.cli:main"
