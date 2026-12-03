@@ -9,7 +9,15 @@ installing the package.
 
     git clone git@github.com:HTJense/cuneifit.git
     cd cuneifit
-    pip install .
+    pip install cuneifit
+
+There are some optional dependencies you can install:
+
+.. code-block ::
+
+    cuneifit[all]          Install all optional dependencies.
+    cuneifit[cobaya]       Install cobaya to make use of the cuneifit cobaya wrappers.
+    cuneifit[sampling]     Install the dependencies needed for the CLI sampling interface.
 
 
 Running the tests
