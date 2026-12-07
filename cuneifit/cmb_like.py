@@ -297,11 +297,10 @@ class CMBOnly(GaussianLikelihood):
         )
         self.inv_cov = jnp.linalg.inv(self.covariance)
         self.covariance_L = jnp.linalg.cholesky(self.covariance)
-        self.cov_L_inv = jnp.linalg.cholesky(self.inv_cov)
-        self.data_xi = self.cov_L_inv @ self.data_vec
+        self.data_xi = jsc.linalg.solve_triangular(self.covariance_L, self.data_vec, lower=True)
 
     def whiten(self, a, theta, /, **kwargs):
-        return self.cov_L_inv @ a
+        return jsc.linalg.solve_triangular(self.covariance_L, a, lower=True)
 
     def chisquare(self, theta, /, **kwargs):
         mu = self.get_model(theta, **kwargs)

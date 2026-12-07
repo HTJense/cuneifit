@@ -580,10 +580,8 @@ class Pipeline:
         warmup_steps : int
             How many warm-up steps are to be used to condition the sampler.
         num_steps : int
-            How many steps each sampler should take. If not set, keeps running
-            until convergence target reached. Only checked at every convergence
-            check, so the total length of the chain might be slightly longer
-            than this.
+            How many steps each sampler should take. If not set, sets this to
+            `(len(parameters) + 5) * check_every`.
         check_every : int
             How often we should check for convergence.
         converge_target : dict
@@ -873,7 +871,7 @@ class Pipeline:
 
                 logpost = state.logdensity
                 logprior = logprior_z(state.position)
-                loglike = (logpost - logprior) * temperature
+                loglike = logpost - logprior
 
                 result = (logpost, loglike, logprior, state.position, info)
 
