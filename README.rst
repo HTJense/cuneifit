@@ -45,4 +45,4 @@ Contributing
 ============
 
 Anyone is free to open an issue or pull request on the Cuneifit repository.
-Please refrain from contributing _any_ AI- or LLM-written code. Cuneifit strives to be 100% written for humans, maintained by humans, and any content herein is 100% the responsibility of humans. If you would like to see a feature added but do not understand how to implement it yourself, please open an issue to request it, rather than asking an LLM to write a pull request for you. Thank you in advance.
+Please refrain from contributing *any* AI- or LLM-written code. Cuneifit strives to be 100% written for humans, maintained by humans, and any content herein is 100% the responsibility of humans. If you would like to see a feature added but do not understand how to implement it yourself, please open an issue to request it, rather than asking an LLM to write a pull request for you. Thank you in advance.
