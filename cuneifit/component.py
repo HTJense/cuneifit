@@ -1,8 +1,9 @@
-from abc import ABC, abstractmethod
+from abc import ABC
 import importlib
 import importlib.util
 import logging
 import os
+import re
 import sys
 
 from . import config
@@ -15,11 +16,11 @@ logger = logging.getLogger(__name__)
 def import_custom_module(python_path: str, search_dirs: list[str]):
     """Locate a custom module, if the user is giving a path to import it from.
     This is used when trying to build CLI pipelines with custom import paths.
-    
+
     For example:
       - CustomClass:
           python_path: mypkg.custom
-    
+
     Will behave akin to `from mypkg.custom import CustomClass` before building
     the instance. The `search_dirs` list will be checked for the import dirs.
     """
@@ -27,7 +28,7 @@ def import_custom_module(python_path: str, search_dirs: list[str]):
 
     if full_path.endswith(".py") or (os.sep in full_path):
         # This is a path to a python file we want to import.
-        dirs = [""] if os.path.isabs(path) else search_dirs
+        dirs = [""] if os.path.isabs(full_path) else search_dirs
         for dirname in dirs:
             if os.path.isfile(
                 filename := os.path.abspath(os.path.join(dirname, full_path))
@@ -86,17 +87,18 @@ def build_component(component, conf, search_dirs=[]):
     if python_path is None:
         cls = getattr(cuneifit, component, None)
         if cls is None:
-            raise ImportError(f"Failed to find build-in component {component}: "
-                              "Please check the spelling. If you intended to "
-                              "import a custom class, set the `python_path` "
-                              "attribute to the import path.")
+            raise ImportError("Failed to find build-in component "
+                              f"{component}:  Please check the spelling. If "
+                              "you intended to import a custom class, set the "
+                              "`python_path` attribute to the import path.")
     else:
         module = import_custom_module(python_path, search_dirs)
         cls = getattr(module, component, None)
         if cls is None:
             raise ImportError(f"Failed to find custom component {component}: "
                               f"Custom module {module.__name__} (imported "
-                              f"from {module.__file__} has no class {name}.")
+                              f"from {module.__file__} has no class "
+                              f"{component}.")
         # Include the module directory in the preset search path.
         config.add_config_path(
             os.path.dirname(os.path.abspath(module.__file__))

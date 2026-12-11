@@ -205,4 +205,4 @@ class BandpowerForegrounds(Theory):
 
     @property
     def outputs(self):
-        return ("foregrounds", "experiments")
+        return ("foregrounds",)

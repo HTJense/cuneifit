@@ -1,4 +1,3 @@
-from dataclasses import dataclass, field
 from functools import partial
 
 import jax
@@ -72,7 +71,7 @@ class Cosmopower(Theory):
         import cosmopower as cp
 
         self.parser = cp.YAMLParser(self.config["yaml_file"],
-                               root_dir=self.config.get("root_dir", None))
+                                    root_dir=self.config.get("root_dir", None))
         desired = self.config.get("desired", ["tt", "te", "ee"])
         self.lmax = self.config.get("lmax", 3000)
 

@@ -5,6 +5,7 @@ These functions are designed to interface with either
 `getdist <https://getdist.readthedocs.io/>`_.
 """
 import numpy as np
+import jax
 import jax.numpy as jnp
 
 
@@ -19,14 +20,16 @@ def chain_to_getdist(chain):
     names = list(chain["posterior"].keys())
 
     samples = [np.array(samples[i]) for i in range(samples.shape[0])]
-    loglikes = [-np.array(chain["sample_stats"]["lp"][i]) for i in range(len(samples))]
+    loglikes = [-np.array(chain["sample_stats"]["lp"][i])
+                for i in range(len(samples))]
 
     return MCSamples(
         samples=samples, loglikes=loglikes, names=names
     )
 
 
-def plot_ellipse(ax, mean, cov, nstd=1., **kwargs):
+def plot_ellipse(ax, mean: jax.Array, cov: jax.Array, nstd: float = 1.,
+                 **kwargs):
     """Plot a confidence ellipse around a given mean with a given covariance
     matrix.
 
@@ -59,9 +62,9 @@ def plot_ellipse(ax, mean, cov, nstd=1., **kwargs):
 
     ax : matplotlib.pyplot.axes
         The subplot axes where this ellipse should be drawn.
-    mean : jnp.ndarray
+    mean : jax.Array
         The (x,y) coordinates around which the ellipse should be centred.
-    cov : jnp.ndarray
+    cov : jax.Array
         The covariance matrix between x and y.
     nstd : float
         The confidence contour to be draw, in Gaussian standard deviations
@@ -203,7 +206,7 @@ def getdist_triangle(plotter, pipeline, theta, parameters=None, line_args=None,
         The GetDist plot factory.
     pipeline : Pipeline
         A pipeline class for which we can compute a fisher matrix.
-    theta : jnp.ndarray
+    theta : jax.Array
         A parameter vector for the pipeline. The fisher matrix will be computed
         from :code:`pipeline.fisher(theta)`.
     parameters : Optional[list]

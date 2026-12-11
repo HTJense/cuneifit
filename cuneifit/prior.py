@@ -9,6 +9,18 @@ import logging
 logger = logging.getLogger(__name__)
 
 
+def get_parameter_names(function: Callable) -> list[str]:
+    # Reads the names of the parameters from the function signature.
+    import inspect
+
+    sig = inspect.signature(function)
+    return [
+        par.name for par in sig.parameters.values()
+        if par.kind in (par.POSITIONAL_ONLY, par.POSITIONAL_OR_KEYWORD)
+        and par.default is par.empty
+    ]
+
+
 class Prior:
     """A Prior class is a set of priors that contain contributions to the
     log-posterior.
@@ -69,25 +81,13 @@ class Prior:
         for logpi in priors:
             self.add_prior(logpi)
 
-    @staticmethod
-    def extract_parameter_names(function) -> list[str]:
-        # Reads the names of the parameters from the function signature.
-        import inspect
-
-        sig = inspect.signature(function)
-        return [
-            par.name for par in sig.parameters.values()
-            if par.kind in (par.POSITIONAL_ONLY, par.POSITIONAL_OR_KEYWORD)
-            and par.default is par.empty
-        ]
-    
-    def add_prior(self, logpi: str | Callable[[jnp.ndarray], float], /,
+    def add_prior(self, logpi: str | Callable[[jax.Array], float], /,
                   func_pars: list | None = None):
         if isinstance(logpi, str):
             logpi = eval(logpi)
 
         if func_pars is None:
-            func_pars = self.extract_parameter_names(logpi)
+            func_pars = get_parameter_names(logpi)
 
         func_pars = list(func_pars)
         self.priors.append(logpi)
@@ -103,12 +103,12 @@ class Prior:
                                          argnums=list(range(len(func_idx)))))
         self.indices.append(jnp.array(func_idx, dtype=int))
 
-    def logprior(self, theta: jnp.ndarray, /) -> jnp.ndarray:
+    def logprior(self, theta: jax.Array, /) -> jax.Array:
         return jnp.sum(jnp.array([
             pi(*theta[idx]) for pi, idx in zip(self.priors, self.indices)
         ]))
 
-    def fisher(self, theta: jnp.ndarray, /) -> jnp.ndarray:
+    def fisher(self, theta: jax.Array, /) -> jax.Array:
         res = jnp.zeros((len(self.parameters), len(self.parameters)))
 
         for pi2, idx in zip(self.H_priors, self.indices):
@@ -117,12 +117,26 @@ class Prior:
 
         return res
 
-    def extend(self, other: Prior | Callable | list | tuple | None):
-        # Add another prior into this prior.
+    def extend(self, other: Prior | Callable | str | list | tuple | None):
+        """Add another prior to this prior.
+
+        Parameters
+        ----------
+        other : Prior | Callable | str | list | tuple
+            The additional prior to add to this one. Depending on the type of
+            `other`:
+             * If another Prior, merge the two classes and return a
+               new class containing both.
+             * If a function (Callable or string), add an extra
+               term to this prior using the `add_prior` function.
+             * If a list or tuple, iterate over all components and
+               add them to this.
+        """
         if other is None:
             return
         elif isinstance(other, Prior):
-            for prior, params in zip(other.priors, other.individual_parameters):
+            for prior, params in zip(other.priors,
+                                     other.individual_parameters):
                 self.add_prior(prior, func_pars=params)
         elif callable(other) or isinstance(other, str):
             self.add_prior(other)
@@ -133,7 +147,23 @@ class Prior:
             raise TypeError(f"Cannot add type {type(other)} to Prior.")
 
     def __add__(self, other: Prior | Callable | list[Callable]):
+        """Add two priors together, creating a new prior consisting of both
+        components. No checks are done to see if any of the prior contributions
+        are duplicates.
+        """
         result = Prior()
         result.extend(self)
         result.extend(other)
         return result
+
+
+class MultivariateGaussianPrior(Prior):
+    def __init__(self, parameters, means, cov):
+        # TODO: not implemented.
+        super().__init__()
+
+        self.priors = []
+        self.H_priors = []
+        self.parameters = parameters
+        self.individual_parameters = [parameters]
+        self.indices = []

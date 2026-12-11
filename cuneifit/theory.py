@@ -1,5 +1,6 @@
-from abc import ABC, abstractmethod
-import logging
+from abc import abstractmethod
+
+import jax
 
 from .component import Component
 
@@ -8,12 +9,12 @@ class Theory(Component):
     """Any object that computes some intermediate product that is used by
     Likelihood objects."""
     @abstractmethod
-    def compute(self, theta, /, **kwargs) -> dict:
+    def compute(self, theta: jax.Array, /, **kwargs) -> dict:
         """Compute this object's products.
 
         Parameters
         ----------
-        theta : jnp.ndarray
+        theta : jax.Array
             A list of scalar parameters used by this function. The meaning of
             each entry should match the name given by this class' `parameters`
             member.

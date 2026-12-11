@@ -31,7 +31,7 @@ MFLIKE_DATA_TYPES = {
     "bt": "cl_0b",
     "ee": "cl_ee",
     "eb": "cl_eb",
-    "be": "cl_eb",
+    "be": "cl_be",
     "bb": "cl_bb"
 }
 
@@ -130,7 +130,9 @@ class MultiFrequency(GaussianLikelihood):
         )
         self.inv_cov = jnp.linalg.inv(self.covariance)
         self.covariance_L = jnp.linalg.cholesky(self.covariance)
-        self.data_xi = jsc.linalg.solve_triangular(self.covariance_L, self.data_vec, lower=True)
+        self.data_xi = jsc.linalg.solve_triangular(
+            self.covariance_L, self.data_vec, lower=True
+        )
 
     def whiten(self, a, theta, /, **kwargs):
         return jsc.linalg.solve_triangular(self.covariance_L, a, lower=True)
@@ -164,7 +166,9 @@ class MultiFrequency(GaussianLikelihood):
 
         res = []
         for i, xy in enumerate(self.requested_cls):
-            cal = jnp.tile(calG, (len(self.experiments), len(self.experiments)))
+            cal = jnp.tile(
+                calG, (len(self.experiments), len(self.experiments))
+            )
             if xy[0] == "t":
                 cal *= calT[:, None]
             else:
@@ -174,7 +178,7 @@ class MultiFrequency(GaussianLikelihood):
             else:
                 cal *= calE[None, :]
 
-            res.append(spectra[i] * cal[...,None])
+            res.append(spectra[i] * cal[..., None])
 
         return jnp.stack(res)
 
@@ -280,7 +284,7 @@ class CMBOnly(GaussianLikelihood):
                 "ids": i0 + np.arange(len(ind[m])),
                 "leff": ell[m],
                 "spec": spec,
-                "window": jnp.array(bpw.weight[:,m].astype(float)),
+                "window": jnp.array(bpw.weight[:, m].astype(float)),
                 "values": jnp.array(bpw.values.astype(int))
             })
             i0 += len(ind[m])
@@ -297,7 +301,9 @@ class CMBOnly(GaussianLikelihood):
         )
         self.inv_cov = jnp.linalg.inv(self.covariance)
         self.covariance_L = jnp.linalg.cholesky(self.covariance)
-        self.data_xi = jsc.linalg.solve_triangular(self.covariance_L, self.data_vec, lower=True)
+        self.data_xi = jsc.linalg.solve_triangular(
+            self.covariance_L, self.data_vec, lower=True
+        )
 
     def whiten(self, a, theta, /, **kwargs):
         return jsc.linalg.solve_triangular(self.covariance_L, a, lower=True)

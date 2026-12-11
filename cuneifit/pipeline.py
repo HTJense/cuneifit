@@ -42,11 +42,12 @@ class Pipeline:
                          if isinstance(comp, Theory)]
         self.likelihoods = [comp for comp in self.components
                             if isinstance(comp, Likelihood)]
-        self.priors = [comp for comp in self.components
-                       if isinstance(comp, Prior)] \
-                       + [comp.default_priors
-                          for comp in self.likelihoods + self.theories
-                          if comp.default_priors is not None]
+        self.priors = (
+            [comp for comp in self.components if isinstance(comp, Prior)]
+            + [comp.default_priors
+               for comp in self.likelihoods + self.theories
+               if comp.default_priors is not None]
+        )
 
         self.parameters_full = list(dict.fromkeys(
             p for comp in self.components for p in comp.parameters
@@ -90,7 +91,7 @@ class Pipeline:
         self.jeffreys = False
         self.bounds = {}
 
-    def add_bounds(self, bounds):
+    def add_bounds(self, bounds: dict):
         self.bounds.update(bounds)
 
     def restrict(self, theta_fixed: dict, include_defaults: bool = True):
@@ -156,7 +157,7 @@ class Pipeline:
             restrict |= component.default_restrictions
         return restrict
 
-    def params_to_vec(self, params: dict) -> jnp.ndarray:
+    def params_to_vec(self, params: dict) -> jax.Array:
         """ Create a parameter vector from a dictionary.
 
         Parameters
@@ -167,19 +168,19 @@ class Pipeline:
         """
         return jnp.array([params[p] for p in self.parameters])
 
-    def vec_to_params(self, theta: jnp.ndarray) -> dict:
+    def vec_to_params(self, theta: jax.Array) -> dict:
         """ Create a vector into a dictionary of parameters.
 
         Parameters
         ----------
-        theta : jnp.ndarray
+        theta : jax.Array
             A vector of values to be turned into a dictionary. The result is a
             dictionary with key-value pairs.
         """
         return {p: theta[i] for i, p in enumerate(self.parameters)}
 
     @partial(jax.jit, static_argnums=(0,))
-    def expand(self, theta_free: jnp.ndarray) -> jnp.ndarray:
+    def expand(self, theta_free: jax.Array) -> jax.Array:
         if theta_free.shape == self.theta_default.shape:
             # This vector has already been expanded, so don't do it again!
             return theta_free
@@ -187,12 +188,12 @@ class Pipeline:
         return self.theta_default.at[self.free_to_full].set(theta_free)
 
     @partial(jax.jit, static_argnums=(0,))
-    def compute(self, theta: jnp.ndarray, /, **products) -> dict:
+    def compute(self, theta: jax.Array, /, **products) -> dict:
         """ Iterate through all Theory objects and compute their products.
 
         Parameters
         ----------
-        theta : jnp.ndarray | dict
+        theta : jax.Array | dict
             A list of scalar parameters used by this function. The meaning of
             each entry should match the name given by this class' `parameters`
             member. If presented as a dictionary of key-value pairs, this
@@ -226,12 +227,12 @@ class Pipeline:
         return products
 
     @partial(jax.jit, static_argnums=(0,))
-    def logprior(self, theta: jnp.ndarray) -> float:
+    def logprior(self, theta: jax.Array) -> float:
         """ Compute the log-prior contribution.
 
         Parameters
         ----------
-        theta : jnp.ndarray
+        theta : jax.Array
             A list of scalar parameters used by this function. The meaning of
             each entry should match the name given by this class' `parameters`
             member.
@@ -250,12 +251,12 @@ class Pipeline:
         return logpi
 
     @partial(jax.jit, static_argnums=(0,))
-    def loglike(self, theta: jnp.ndarray, /, **products) -> float:
+    def loglike(self, theta: jax.Array, /, **products) -> float:
         """ Compute all likelihood values and yield the log-likelihood.
 
         Parameters
         ----------
-        theta : jnp.ndarray
+        theta : jax.Array
             A list of scalar parameters used by this function. The meaning of
             each entry should match the name given by this class' `parameters`
             member.
@@ -271,12 +272,12 @@ class Pipeline:
         return loglike
 
     @partial(jax.jit, static_argnums=(0,))
-    def logposterior(self, theta: jnp.ndarray, /, **products) -> float:
+    def logposterior(self, theta: jax.Array, /, **products) -> float:
         """ Alias for `logprior(theta) + loglike(theta)`.
 
         Parameters
         ----------
-        theta : jnp.ndarray
+        theta : jax.Array
             A list of scalar parameters used by this function. The meaning of
             each entry should match the name given by this class' `parameters`
             member.
@@ -330,13 +331,13 @@ class Pipeline:
         return self.like_jacobians
 
     @partial(jax.jit, static_argnums=(0,))
-    def fisher(self, theta: jnp.ndarray, temperature: float = 1.0) -> jnp.ndarray:
+    def fisher(self, theta: jax.Array, temperature: float = 1.0) -> jax.Array:
         """ Compute the Fisher matrix of this pipeline at a given parameter
             set.
 
         Parameters
         ----------
-        theta : jnp.ndarray
+        theta : jax.Array
             A list of scalar parameters used by this function. The meaning of
             each entry should match the name given by this class' `parameters`
             member.
@@ -370,19 +371,19 @@ class Pipeline:
 
         return F
 
-    def minimize(self, theta_start: jnp.ndarray, num_runs: int = 1,
+    def minimize(self, theta_start: jax.Array, num_runs: int = 1,
                  method: str = "adam", patience: int = 1,
                  min_steps: Optional[int] = None,
                  max_steps: Optional[int] = None, start_spread: float = 0.0,
                  rng_key=None, rtol: float = 0.0, atol: float = 1e-2,
                  gtol: float = 0.0, tqdm=None, opt_args: dict = None
-                 ) -> jnp.ndarray | list[jnp.ndarray]:
+                 ) -> jax.Array | list[jax.Array]:
         """ Minimize the log-posterior function using an optax algorithm (e.g.
         Adam).
 
         Parameters
         ----------
-        theta_start : jnp.ndarray
+        theta_start : jax.Array
             The starting point of the minimizer(s). By default, the first
             minimizer will start at this point, while all other minimzers will
             start at a random point near this starting point (controlled by
@@ -564,7 +565,7 @@ class Pipeline:
 
         return logpost, thetas
 
-    def sample(self, theta_start: jnp.ndarray, num_steps: int = None,
+    def sample(self, theta_start: jax.Array, num_steps: int = None,
                check_every: int = None, converge_target: dict = None,
                num_samplers: int = 2, method: str = "nuts", rng_key=None,
                kernel_args=None, warmup_steps: int = 0,
@@ -575,7 +576,7 @@ class Pipeline:
 
         Parameters
         ----------
-        theta_start : jnp.ndarray
+        theta_start : jax.Array
             The starting point of the samplers.
         warmup_steps : int
             How many warm-up steps are to be used to condition the sampler.

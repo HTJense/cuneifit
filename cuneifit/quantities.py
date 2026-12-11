@@ -2,6 +2,15 @@ from dataclasses import dataclass, field
 
 import jax
 
+
+@jax.tree_util.register_dataclass
+@dataclass
+class BAODistances:
+    z: jax.Array
+    transverse: jax.Array
+    
+
+
 @jax.tree_util.register_dataclass
 @dataclass
 class CMB:
