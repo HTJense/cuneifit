@@ -239,6 +239,10 @@ class MultiFrequency(GaussianLikelihood):
 
         return M
 
+    @property
+    def inputs(self):
+        return ("cls", "foregrounds")
+
 
 class CMBOnly(GaussianLikelihood):
     def initialize(self):
@@ -305,14 +309,8 @@ class CMBOnly(GaussianLikelihood):
             self.covariance_L, self.data_vec, lower=True
         )
 
-    def whiten(self, a, theta, /, **kwargs):
-        return jsc.linalg.solve_triangular(self.covariance_L, a, lower=True)
-
-    def chisquare(self, theta, /, **kwargs):
-        mu = self.get_model(theta, **kwargs)
-        y = self.whiten(mu, theta, **kwargs)
-        w = y - self.data_xi
-        return jnp.sum(w ** 2)
+    def get_covariance_cholesky(self, theta, /, **kwargs):
+        return self.covariance_L
 
     def bin_spectra(self, spec):
         model_vec = []
@@ -361,6 +359,10 @@ class CMBOnly(GaussianLikelihood):
         """ Get the binned data model. """
         model = self.get_unbinned_model(theta, cls)
         return self.bin_spectra(model)
+
+    @property
+    def inputs(self):
+        return ("cls",)
 
 
 class CMBNull(MultiFrequency):

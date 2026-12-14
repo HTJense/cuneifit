@@ -2,12 +2,12 @@ import jax.numpy as jnp
 import numpy as np
 
 from .likelihood import GaussianLikelihood
+from .quantities import BAODistances
 
 
 class BAO(GaussianLikelihood):
     def initialize(self):
         self.data = self.config["data"]
-        self.logger.info(f"{self.data}")
 
         self.z = []
         self.dv = []
@@ -57,16 +57,31 @@ class BAO(GaussianLikelihood):
         rho = np.diag(rho[:-1], k=1)
         corr = np.eye(len(sig)) + rho + rho.T
         self.covariance = jnp.array(corr * sig[:, None] * sig[None, :])
+        self.logp_const =  -0.5 * (
+            np.log(2. * np.pi) * len(self.data_vec)
+            + np.linalg.slogdet(self.covariance)[1]
+        )
 
-    def get_model(self, theta, /, *, distances):
-        rs = theta[0]
-        dm = jnp.interp(self.z, distances.z, distances.dm / rs)
-        dh = jnp.interp(self.z, distances.z, distances.dh / rs)
-        dv = (self.z * dm ** 2. * dh) ** (1./3.)
+        self.cov_L = jnp.linalg.cholesky(self.covariance)
+
+        # No nuisance parameters.
+        self.parameters = []
+
+    def get_covariance_cholesky(self, theta, /, **kwargs):
+        return self.cov_L
+
+    def get_model(self, theta, /, *, distances: BAODistances, **kwargs):
+        dm_rs = jnp.interp(self.z, distances.z, distances.dm_over_rs)
+        dh_rs = jnp.interp(self.z, distances.z, distances.dh_over_rs)
+        dv_rs = (self.z * dm_rs ** 2. * dh_rs) ** (1./3.)
 
         mu = jnp.zeros_like(self.data_vec)
-        mu = mu.at[self.dv].set(dv[self.dv])
-        mu = mu.at[self.dh].set(dh[self.dh])
-        mu = mu.at[self.dm].set(dm[self.dm])
+        mu = mu.at[self.dv].set(dv_rs[self.dv])
+        mu = mu.at[self.dh].set(dh_rs[self.dh])
+        mu = mu.at[self.dm].set(dm_rs[self.dm])
 
         return mu
+
+    @property
+    def inputs(self):
+        return ("distances",)

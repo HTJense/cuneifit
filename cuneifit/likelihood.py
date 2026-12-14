@@ -49,6 +49,10 @@ class Likelihood(Component):
         """
         ...
 
+    @property
+    def inputs(self) -> tuple[str]:
+        return ()
+
 
 class GaussianLikelihood(Likelihood):
     r"""A Gaussian likelihood class.
