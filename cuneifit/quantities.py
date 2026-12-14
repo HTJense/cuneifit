@@ -7,8 +7,8 @@ import jax
 @dataclass
 class BAODistances:
     z: jax.Array
-    transverse: jax.Array
-    
+    dm: jax.Array
+    dh: jax.Array
 
 
 @jax.tree_util.register_dataclass
