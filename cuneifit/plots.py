@@ -9,7 +9,7 @@ import jax
 import jax.numpy as jnp
 
 
-def chain_to_getdist(chain):
+def chain_to_getdist(chain, **kwargs):
     """Turn an arviz chain into a getdist samples chain."""
     from getdist import MCSamples
 
@@ -23,8 +23,25 @@ def chain_to_getdist(chain):
     loglikes = [-np.array(chain["log_likelihood"]["obs"][i])
                 for i in range(len(samples))]
 
+    if "ranges" in kwargs:
+        for par in kwargs["ranges"]:
+            if par not in names:
+                continue
+
+            xmin, xmax = kwargs["ranges"][par]
+            p = names.index(par)
+            new_samples = []
+            new_loglikes = []
+            for s, l in zip(samples, loglikes):
+                m = np.logical_and(s[:,p] >= xmin, s[:,p] <= xmax)
+                if sum(m) > 0:
+                    new_samples.append(s[m])
+                    new_loglikes.append(l[m])
+            samples = new_samples
+            loglikes = new_loglikes
+
     return MCSamples(
-        samples=samples, loglikes=loglikes, names=names
+        samples=samples, loglikes=loglikes, names=names, **kwargs
     )
 
 
