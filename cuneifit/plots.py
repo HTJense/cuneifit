@@ -20,7 +20,7 @@ def chain_to_getdist(chain):
     names = list(chain["posterior"].keys())
 
     samples = [np.array(samples[i]) for i in range(samples.shape[0])]
-    loglikes = [-np.array(chain["sample_stats"]["lp"][i])
+    loglikes = [-np.array(chain["log_likelihood"]["obs"][i])
                 for i in range(len(samples))]
 
     return MCSamples(

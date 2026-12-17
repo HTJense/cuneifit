@@ -650,20 +650,10 @@ class Pipeline:
         L = vec / jnp.sqrt(lam)[None, :]
         theta_off = theta_start
 
-        def theta_z(z):
-            return L @ z + theta_off
-
-        @jax.jit
-        def loglike_z(z):
-            return self.loglike(theta_z(z))
-
-        @jax.jit
-        def logprior_z(z):
-            return self.logprior(theta_z(z))
-
         @jax.jit
         def logpost_z(z):
-            return loglike_z(z) / temperature + logprior_z(z)
+            theta = L @ z + theta_off
+            return self.loglike(theta) / temperature + self.logprior(theta)
 
         z0 = jnp.zeros_like(theta_start)
 
@@ -862,7 +852,7 @@ class Pipeline:
                     return diagnostics, False
             return diagnostics, True
 
-        # The running function.
+        # The runner function.
         def run_loop(key, kernel, state, num_samples):
             def step(state, _):
                 state, key = state
@@ -872,7 +862,7 @@ class Pipeline:
 
                 logpost = state.logdensity
                 logprior = logprior_z(state.position)
-                loglike = logpost - logprior
+                loglike = (logpost - logprior) * temperature
 
                 result = (logpost, loglike, logprior, state.position, info)
 

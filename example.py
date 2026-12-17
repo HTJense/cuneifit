@@ -3,6 +3,7 @@ import jax
 import jax.numpy as jnp
 import jax.scipy as jsc
 import cuneifit
+from cuneifit.quantities import CMB
 import camb
 
 """ One could use Cosmopower-JAX here for cosmology, but I'll keep cosmology
@@ -23,11 +24,11 @@ pars = camb.set_params(lens_potential_accuracy=8, lmax=8500, **cosmo_params)
 res = camb.get_results(pars)
 spec = res.get_cmb_power_spectra(CMB_unit="muK")["total"]
 
-cls = {
+cls = CMB(spectra={
     "tt": spec[:, 0],
     "te": spec[:, 3],
     "ee": spec[:, 1]
-}
+})
 
 """ We can initialize the likelihood and foreground model with the exact same
     MFLike yaml files as the official MFLike likelihood. """
@@ -90,7 +91,7 @@ params_values = fg_params | sys_params
 
 model_params = like.parameters + fg_model.parameters
 
-priors = cuneifit.Prior([
+priors = cuneifit.Prior(
     lambda calG_all: jsc.stats.norm.logpdf(calG_all, loc=1.0, scale=0.003),
     lambda cal_dr6_pa4_f220: jsc.stats.norm.logpdf(cal_dr6_pa4_f220, loc=1.0,
                                                    scale=0.013),
@@ -117,7 +118,7 @@ priors = cuneifit.Prior([
     lambda a_gtt: jsc.stats.norm.logpdf(a_gtt, loc=7.95, scale=0.32),
     lambda a_gte: jsc.stats.norm.logpdf(a_gte, loc=0.432, scale=0.03),
     lambda a_gee: jsc.stats.norm.logpdf(a_gee, loc=0.1681, scale=0.017),
-])
+)
 
 """ Define our log-likelihood and log-prior functions. """
 prior_idx = jnp.array([model_params.index(p) for p in priors.parameters])

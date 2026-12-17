@@ -46,6 +46,8 @@ class BAO(GaussianLikelihood):
             elif n == 2:
                 rho.append(entry.get("rho", 0.0))
                 rho.append(0.0)
+            else:
+                raise ValueError(f"Data file contained too many entries ({n}, max permitted 2). Check your input file.")
 
         self.z = jnp.array(self.z)
         self.dv = jnp.array(self.dv, dtype=int)
