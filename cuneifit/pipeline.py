@@ -651,6 +651,11 @@ class Pipeline:
         theta_off = theta_start
 
         @jax.jit
+        def logprior_z(z):
+            theta = L @ z + theta_off
+            return self.logprior(theta)
+
+        @jax.jit
         def logpost_z(z):
             theta = L @ z + theta_off
             return self.loglike(theta) / temperature + self.logprior(theta)
