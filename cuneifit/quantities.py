@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field, fields, replace
+from dataclasses import dataclass, field, fields
 
 import jax
 import jax.numpy as jnp
@@ -14,7 +14,8 @@ def quantity_from_name(name: str):
 
 
 def quantity(cls=None, /, *, name=None, frozen=True):
-    """A decorator that ensures a quantity is a Dataclass and a JAX PyTree object.
+    """A decorator that ensures a quantity is a Dataclass and a JAX PyTree
+    object.
 
     Example use:
 
@@ -73,9 +74,11 @@ def is_quantity(cls) -> bool:
     return (isinstance(cls, type)
             and getattr(cls, "__cuneifit_quantity__", False))
 
+
 def get_modes(cls) -> tuple[str]:
     cls = cls if isinstance(cls, type) else type(cls)
     return tuple(f.name for f in fields(cls) if f.metadata.get("modes"))
+
 
 def channels(cls) -> tuple[str]:
     def _flatten(d, p=""):
@@ -97,6 +100,7 @@ def channels(cls) -> tuple[str]:
         else:
             result.append(f.name)
     return tuple(result)
+
 
 def _serialize(self) -> dict:
     """Serialize a quantity into a dictionary.
@@ -126,9 +130,9 @@ def _serialize(self) -> dict:
 
 def stack(quantities):
     """Stacks quantities along every axis except coordinate axes.
-    This should be modified such that, an array of BAODistances will be stacked into a BAODistance
-    with a single redshift array and a 2D array of distance measures, but for vmapping the current
-    stacked redshift array is needed."""
+    This should be modified such that, an array of BAODistances will be stacked
+    into a BAODistance with a single redshift array and a 2D array of distance
+    measures, but for vmapping the current stacked redshift array is needed."""
     result = jax.tree.map(lambda *qs: jnp.stack(qs), *quantities)
     return result
 

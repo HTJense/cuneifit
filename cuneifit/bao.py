@@ -47,7 +47,9 @@ class BAO(GaussianLikelihood):
                 rho.append(entry.get("rho", 0.0))
                 rho.append(0.0)
             else:
-                raise ValueError(f"Data file contained too many entries ({n}, max permitted 2). Check your input file.")
+                raise ValueError("Data file contained too many entries "
+                                 f"({n}, max permitted 2). Check your input "
+                                 "file.")
 
         self.z = jnp.array(self.z)
         self.dv = jnp.array(self.dv, dtype=int)
@@ -59,7 +61,7 @@ class BAO(GaussianLikelihood):
         rho = np.diag(rho[:-1], k=1)
         corr = np.eye(len(sig)) + rho + rho.T
         self.covariance = jnp.array(corr * sig[:, None] * sig[None, :])
-        self.logp_const =  -0.5 * (
+        self.logp_const = -0.5 * (
             np.log(2. * np.pi) * len(self.data_vec)
             + np.linalg.slogdet(self.covariance)[1]
         )
