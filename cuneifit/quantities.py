@@ -3,6 +3,15 @@ from dataclasses import dataclass, field, fields, replace
 import jax
 import jax.numpy as jnp
 
+_REGISTRY: dict[str, type] = {}
+
+
+def quantity_from_name(name: str):
+    try:
+        return _REGISTRY[name]
+    except KeyError as err:
+        raise LookupError(f"Quantity {name} not known.") from err
+
 
 def quantity(cls=None, /, *, name=None, frozen=True):
     """A decorator that ensures a quantity is a Dataclass and a JAX PyTree object.
@@ -27,6 +36,9 @@ def quantity(cls=None, /, *, name=None, frozen=True):
         c.__cuneifit_quantity__ = True
         c.serialize = _serialize
         c.name = name or c.__name__.lower()
+
+        _REGISTRY[c.name] = c
+
         return c
 
     return wrap if cls is None else wrap(cls)

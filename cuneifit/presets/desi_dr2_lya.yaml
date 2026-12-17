@@ -1,0 +1,67 @@
+# DESI DR2 BAO measurements using the separate Lya measurements presented
+# in Herrera-Alcantar et al (2026).
+# Citations:
+#  "DESI DR2 result. II Measurements of baryon acoustic oscillations and cosmological constraints", DESI Collaboration, PRD (2025).
+#  "Probing the matter-dominated expansion with multi-redshift Lyman-α BAO from DESI DR2", Herrera-Alcantar et al., JCAP (2026)
+
+data:
+  # BGS
+  - z: 0.295
+    dv: 7.942
+    sig_dv: 0.075
+  # LRG1
+  - z: 0.510
+    dm: 13.588
+    dh: 21.862
+    sig_dm: 0.167
+    sig_dh: 0.425
+    rho: -0.459
+  # LRG2
+  - z: 0.706
+    dm: 17.351
+    dh: 19.455
+    sig_dm: 0.177
+    sig_dh: 0.330
+    rho: -0.404
+  # LRG3 + ELG1
+  - z: 0.934
+    dm: 21.576
+    dh: 17.641
+    sig_dm: 0.152
+    sig_dh: 0.193
+    rho: -0.416
+  # ELG2
+  - z: 1.321
+    dm: 27.601
+    dh: 14.176
+    sig_dm: 0.318
+    sig_dh: 0.221
+    rho: -0.434
+  # QSO
+  - z: 1.484
+    dm: 30.512
+    dh: 12.817
+    sig_dm: 0.760
+    sig_dh: 0.516
+    rho: -0.500
+  # Lya (bin 1)
+  - z: 2.13
+    dm: 37.21
+    dh: 9.40
+    sig_dm: 0.82
+    sig_dh: 0.20
+    rho: -0.469
+  # Lya (bin 2)
+  - z: 2.40
+    dm: 40.64
+    dh: 8.28
+    sig_dm: 0.99
+    sig_dh: 0.17
+    rho: -0.467
+  # Lya (bin 3)
+  - z: 2.81
+    dm: 40.61
+    dh: 7.22
+    sig_dm: 1.1
+    sig_dh: 0.17
+    rho: -0.490

@@ -1,3 +1,7 @@
+# DESI DR2 BAO measurements presented in DESI Collaboration (2025).
+# Citations:
+#  "DESI DR2 result. II Measurements of baryon acoustic oscillations and cosmological constraints", DESI Collaboration, PRD (2025).
+
 data:
   # BGS
   - z: 0.295
