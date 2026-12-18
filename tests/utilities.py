@@ -140,3 +140,6 @@ test_dr6_chi2 = 2402.4006
 
 test_dr6_lite_logpost = -590.1816
 test_dr6_lite_chi2 = 949.8227
+
+test_desi_dr2_loglike = -738.0891
+test_desi_dr2_chi2 = 1489.8363

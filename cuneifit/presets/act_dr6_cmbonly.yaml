@@ -14,3 +14,10 @@ experiment: dr6_cmb
 
 restrict:
   calT: 1.0
+
+bounds:
+  calG: [0.5, 1.5]
+  calP: [0.5, 1.5]
+
+priors:
+  - "lambda calG: jsc.stats.norm.logpdf(calG, loc=1.0, scale=0.003)"

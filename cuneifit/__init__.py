@@ -1,13 +1,16 @@
-from .bandpower_foregrounds import BandpowerForegrounds  # noqa: F401
-from .cmb_like import MultiFrequency, CMBLite, CMBNull  # noqa: F401
-from .cosmopower import Cosmopower  # noqa: F401
-from .lensing import Lensing  # noqa: F401
-from .lensing_corrections import LensingCorrections  # noqa: F401
-from .moped import Moped  # noqa: F401
-from .pipeline import Pipeline  # noqa: F401
-from .prior import Prior  # noqa: F401
+# flake8: noqa
 
-from . import plots  # noqa: F401
+from .bao import BAO
+from .bandpower_foregrounds import BandpowerForegrounds
+from .cmb_like import MultiFrequency, CMBOnly, CMBNull
+from .cosmopower import Cosmopower
+from .lensing import Lensing
+from .lensing_corrections import LensingCorrections
+from .moped import Moped
+from .pipeline import Pipeline
+from .prior import Prior
+
+from . import plots
 
 
 def get_cobaya_class():

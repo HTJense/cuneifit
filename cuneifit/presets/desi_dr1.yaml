@@ -1,0 +1,44 @@
+data:
+  # BGS
+  - z: 0.295
+    dv: 7.93
+    sig_dv: 0.15
+  # LRG1
+  - z: 0.510
+    dm: 13.62
+    sig_dm: 0.25
+    dh: 20.98
+    sig_dh: 0.61
+    rho: -0.445
+  # LRG2
+  - z: 0.706
+    dm: 16.85
+    sig_dm: 0.32
+    dh: 20.08
+    sig_dh: 0.60
+    rho: -0.420
+  # LRG3 + ELG1
+  - z: 0.930
+    dm: 21.71
+    sig_dm: 0.28
+    dh: 17.88
+    sig_dh: 0.35
+    rho: -0.389
+  # ELG2
+  - z: 1.317
+    dm: 27.79
+    sig_dm: 0.69
+    dh: 13.82
+    sig_dh: 0.42
+    rho: -0.444
+  # QSO
+  - z: 1.491
+    dv: 26.07
+    sig_dv: 0.67
+  # Lya
+  - z: 2.330
+    dm: 39.71
+    sig_dm: 0.94
+    dh: 8.52
+    sig_dh: 0.17
+    rho: -0.477
