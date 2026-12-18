@@ -116,7 +116,7 @@ class Pipeline:
             \theta \in (a, \infty), \\
             \theta = b - \log(1 + \exp(b - \eta)) \quad \text{if }
             \theta \in (-\infty, b), \\
-            \theta = a + (b - a) (\tanh((2 \eta - (a + b)) / (b - a)) + 1) / 2 
+            \theta = a + (b - a) (\tanh((2 \eta - (a + b)) / (b - a)) + 1) / 2
             \quad \text{if } \theta \in (a, b).
 
         These transformations are chosen so that in the limit where
@@ -165,8 +165,10 @@ class Pipeline:
                 xmin, xmax = bound.get(p, (-jnp.inf, jnp.inf))
                 ymin, ymax = component.default_bounds[p]
 
-                if ymin is None: ymin = -jnp.inf
-                if ymax is None: ymax = jnp.inf
+                if ymin is None:
+                    ymin = -jnp.inf
+                if ymax is None:
+                    ymax = jnp.inf
 
                 bound[p] = (max([xmin, ymin]), min([xmax, ymax]))
 
@@ -194,7 +196,9 @@ class Pipeline:
                 else:
                     m = (a + b) / 2.
                     h = (b - a) / 2.
-                    theta.append(a + (b - a) * jax.nn.sigmoid(2. * (eta[i] - m) / h))
+                    theta.append(
+                        a + (b - a) * jax.nn.sigmoid(2. * (eta[i] - m) / h)
+                    )
             return jnp.array(theta)
 
         def theta_to_eta(theta):
@@ -211,7 +215,9 @@ class Pipeline:
                     y = jnp.clip(b - theta[i], self.bounds_eps, jnp.inf)
                     eta.append(b - y - jnp.log(-jnp.expm1(-y)))
                 else:
-                    y = jnp.clip(theta[i], a + self.bounds_eps, b - self.bounds_eps)
+                    y = jnp.clip(
+                        theta[i], a + self.bounds_eps, b - self.bounds_eps
+                    )
                     m = (a + b) / 2.
                     h = (b - a) / 2.
                     eta.append(m + h * (jnp.log(y - a) - jnp.log(b - y)) / 2.)
@@ -252,7 +258,8 @@ class Pipeline:
                     m = (a + b) / 2.
                     h = (b - a) / 2.
                     s = 2. * (eta[i] - m) / h
-                    lJ += jnp.log(4.) + jax.nn.log_sigmoid(s) + jax.nn.log_sigmoid(-s)
+                    lJ += (jnp.log(4.) + jax.nn.log_sigmoid(s)
+                           + jax.nn.log_sigmoid(-s))
 
             return lJ
 
@@ -284,10 +291,20 @@ class Pipeline:
         self.log_jac_curv = log_jac_curv
 
     def coordinate_transform(self, bounded):
-        if bounded:
-            return self.eta_to_theta, self.theta_to_eta, self.log_jac, self.log_jac_curv
+        """ Return the functions related to coordinate transforms, which are
+        used when dealing with parameter bounds.
 
-        return lambda eta: eta, lambda theta: theta, lambda eta: 0, lambda eta: jnp.zeros_like(eta)
+        In general, you should not need to use this function, Cuneifit deals
+        with this internally.
+
+        :meta private:
+        """
+        if bounded:
+            return (self.eta_to_theta, self.theta_to_eta, self.log_jac,
+                    self.log_jac_curv)
+
+        return (lambda eta: eta, lambda theta: theta, lambda eta: 0,
+                lambda eta: jnp.zeros_like(eta))
 
     def restrict(self, theta_fixed: dict, include_defaults: bool = True):
         """ Mark any set of parameters as "fixed" for gradient computation.
@@ -541,7 +558,9 @@ class Pipeline:
             each entry should match the name given by this class' `parameters`
             member.
         temperature : float
-            A temperature to temper the likelihoods.
+            A temperature to temper the likelihoods (default: 1)
+        bounded : bool
+            Include a correction for the parameter bounds (default: True)
         """
         F = jnp.zeros((theta.size, theta.size))
 
@@ -779,7 +798,7 @@ class Pipeline:
                start_spread: float = 0.2, tqdm=None, output: str = None,
                plot: bool = False, prior_samples: int = 0,
                temperature: float = 1.0, bounded: bool = True
-               ) -> "xarray.DataTree":
+               ) -> "xarray.DataTree":  # noqa: F821
         """Sample a chain using a BlackJAX sampler (e.g. NUTS or HMC).
 
         Parameters
@@ -853,7 +872,8 @@ class Pipeline:
         assert num_samplers > 1, "Must run at least 2 samplers."
 
         # Setup coordinate normalization.
-        eta_to_theta, theta_to_eta, log_jac, curv = self.coordinate_transform(bounded)
+        eta_to_theta, theta_to_eta, log_jac, curv = \
+            self.coordinate_transform(bounded)
 
         if bounded:
             # We need to make sure the starting point is well inside the
@@ -880,7 +900,8 @@ class Pipeline:
                     x = jnp.clip(x, a + sigma, b - sigma)
                 th.append(x)
             theta = jnp.array(th)
-            self.logger.info(f"Moving starting point from {theta_start} -> {theta}.")
+            self.logger.info(f"Moving starting point from {theta_start} "
+                             f"-> {theta}.")
             theta_start = theta
 
         eta_start = theta_to_eta(theta_start)
@@ -906,7 +927,8 @@ class Pipeline:
         @jax.jit
         def logpost_z(z):
             theta = eta_to_theta(L @ z + eta_off)
-            return self.loglike(theta) / temperature + self.logprior(theta) + log_jac_z(z)
+            return (self.loglike(theta) / temperature + self.logprior(theta)
+                    + log_jac_z(z))
 
         z0 = jnp.zeros_like(theta_start)
 
@@ -972,11 +994,12 @@ class Pipeline:
             num_samplers = new_samplers
 
         self.logger.info(f"Starting {num_samplers} {method} samplers across "
-                    f"{n_devices} devices.")
+                         f"{n_devices} devices.")
 
         # Create starting states.
         if start_spread > 0.0:
-            self.logger.info(f"Giving samplers {start_spread} sigma random offset.")
+            self.logger.info(f"Giving samplers {start_spread} sigma random "
+                             "offset.")
             init_key, rng_key = jax.random.split(rng_key, 2)
             gn = jax.random.normal(
                 init_key, shape=(num_samplers, state.position.size)
@@ -1111,7 +1134,9 @@ class Pipeline:
                     infos = results
                 positions.block_until_ready()
 
-            th_pos = jax.vmap(jax.vmap(eta_to_theta))(positions @ L.T + eta_off)
+            th_pos = jax.vmap(jax.vmap(eta_to_theta))(
+                positions @ L.T + eta_off
+            )
 
             total_steps += check_every
             infos = jax.tree.map(np.asarray, infos)
@@ -1185,7 +1210,9 @@ class Pipeline:
             self.logger.info(f"    ESS (bulk): {diagnostics['ess_bulk']:.2f}")
             self.logger.info(f"    ESS (tail): {diagnostics['ess_tail']:.2f}")
             self.logger.info(f"    Acceptance rate: {mean_acc_rate:.1%}")
-            self.logger.info(f"    No. integration steps: {mean_int_steps:.1f}")
+            self.logger.info(
+                f"    No. integration steps: {mean_int_steps:.1f}"
+            )
 
             if converged:
                 self.logger.info("Converged.")
