@@ -126,6 +126,7 @@ class Component(ABC):
         self.logger = logging.getLogger(type(self).__name__)
         self.config = config.load_config(conf, **kwargs)
         self.default_restrictions = self.config.get("restrict", {})
+        self.default_bounds = self.config.get("bounds", {})
 
         if (priors := self.config.get("priors")) is not None:
             self.default_priors = Prior()

@@ -88,6 +88,12 @@ class Cosmopower(Theory):
             for xy in self.emulators
         }
 
+        for par in self.parameters:
+            xmin, xmax = self.default_bounds.get(par, (-jnp.inf, jnp.inf))
+            if isinstance(b := self.parser.parameter_value(par), tuple):
+                ymin, ymax = b
+                self.default_bounds[par] = (max(xmin, ymin), min(xmax, ymax))
+
     @partial(jax.jit, static_argnums=(0,))
     def get_cls(self, theta, /, **kwargs) -> dict:
         spectra = {}

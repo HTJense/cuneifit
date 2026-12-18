@@ -106,6 +106,19 @@ data:
         TE: [600, *lmax]
         EE: [600, *lmax]
 
+bounds:
+  calG_all: [0.5, 1.5]
+  cal_dr6_pa4_f220: [0.5, 1.5]
+  cal_dr6_pa5_f090: [0.5, 1.5]
+  cal_dr6_pa5_f150: [0.5, 1.5]
+  cal_dr6_pa6_f090: [0.5, 1.5]
+  cal_dr6_pa6_f150: [0.5, 1.5]
+
+  calE_dr6_pa5_f090: [0.5, 1.5]
+  calE_dr6_pa5_f150: [0.5, 1.5]
+  calE_dr6_pa6_f090: [0.5, 1.5]
+  calE_dr6_pa6_f150: [0.5, 1.5]
+
 restrict:
   calE_dr6_pa4_f220: 1.0
 

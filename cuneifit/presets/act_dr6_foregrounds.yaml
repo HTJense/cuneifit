@@ -115,6 +115,21 @@ components:
         - beta_d
         - T_effd
 
+bounds:
+  a_tSZ: [0.0, null]
+  a_kSZ: [0.0, null]
+  a_c: [0.0, null]
+  a_p: [0.0, null]
+  a_s: [0.0, null]
+  xi: [0.0, 0.2]
+  a_gtt: [0.0, null]
+  a_gte: [0.0, null]
+  a_gee: [0.0, null]
+  a_psee: [0.0, null]
+
+  T_d: [0.0, null]
+  T_effd: [0.0, null]
+
 restrict:
   T_d: 9.6
   T_effd: 19.6
